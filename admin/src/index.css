@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+h1, h2, .font-serif {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
