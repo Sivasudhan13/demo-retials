@@ -25,13 +25,22 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
 });
 
+function buildUploadedResponse(file) {
+  if (process.env.RENDER) {
+    const buf = fs.readFileSync(file.path);
+    const dataUrl = `data:${file.mimetype || 'image/jpeg'};base64,${buf.toString('base64')}`;
+    fs.unlink(file.path, () => {});
+    return { url: dataUrl, filename: file.filename };
+  }
+  return { url: `/uploads/${file.filename}`, filename: file.filename };
+}
+
 // POST /api/upload (Admin)
 router.post('/', protect, adminOrStaff, upload.single('image'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ message: 'No image file uploaded' });
   }
-  const url = `/uploads/${req.file.filename}`;
-  res.status(201).json({ url, filename: req.file.filename });
+  res.status(201).json(buildUploadedResponse(req.file));
 });
 
 // POST /api/upload/customer (Public customer feedback photo upload)
@@ -39,8 +48,7 @@ router.post('/customer', upload.single('image'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ message: 'No photo uploaded' });
   }
-  const url = `/uploads/${req.file.filename}`;
-  res.status(201).json({ url, filename: req.file.filename });
+  res.status(201).json(buildUploadedResponse(req.file));
 });
 
 module.exports = router;

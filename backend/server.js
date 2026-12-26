@@ -22,10 +22,22 @@ const erpRoutes = require('./routes/erpRoutes');
 
 const app = express();
 
-// Connect MongoDB and ensure default admin exists
+// Connect MongoDB and auto-seed if empty + ensure default admin exists
 const User = require('./models/User');
+const Category = require('./models/Category');
+const Banner = require('./models/Banner');
+const runSeed = require('./seed/seedData');
+
 connectDB().then(async () => {
   try {
+    const [catCount, banCount] = await Promise.all([
+      Category.countDocuments(),
+      Banner.countDocuments(),
+    ]);
+    if (catCount === 0 || banCount === 0) {
+      console.log('Database empty — running initial seed...');
+      await runSeed({ skipConnect: true, exitOnDone: false });
+    }
     const adminExists = await User.findOne({ email: 'admin@snehalayaasilks.com' });
     if (!adminExists) {
       await User.create({
@@ -38,7 +50,7 @@ connectDB().then(async () => {
       console.log('Default admin account initialized: admin@snehalayaasilks.com');
     }
   } catch (err) {
-    console.error('Admin bootstrap check error:', err.message);
+    console.error('Startup bootstrap error:', err.message);
   }
 });
 

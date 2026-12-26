@@ -28,8 +28,11 @@ const IMG = {
   heroKanjivaram: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1600&q=85',
 };
 
-async function seed() {
-  await connectDB();
+async function seed(options = {}) {
+  const { skipConnect = false, exitOnDone = true } = options;
+  if (!skipConnect) {
+    await connectDB();
+  }
 
   await Promise.all([
     User.deleteMany({}),
@@ -1266,10 +1269,16 @@ async function seed() {
   console.log('Seed completed successfully!');
   console.log('Admin Login: admin@snehalayaasilks.com / Admin@123');
   console.log('Customer Login: priya@example.com / Customer@123');
-  process.exit(0);
+  if (exitOnDone) {
+    process.exit(0);
+  }
 }
 
-seed().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  seed().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
+
+module.exports = seed;
