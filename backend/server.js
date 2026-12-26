@@ -22,8 +22,25 @@ const erpRoutes = require('./routes/erpRoutes');
 
 const app = express();
 
-// Connect MongoDB
-connectDB();
+// Connect MongoDB and ensure default admin exists
+const User = require('./models/User');
+connectDB().then(async () => {
+  try {
+    const adminExists = await User.findOne({ email: 'admin@snehalayaasilks.com' });
+    if (!adminExists) {
+      await User.create({
+        fullName: 'Demo Silks Admin',
+        email: 'admin@snehalayaasilks.com',
+        mobile: '+91 90000 00000',
+        password: 'Admin@123',
+        role: 'admin',
+      });
+      console.log('Default admin account initialized: admin@snehalayaasilks.com');
+    }
+  } catch (err) {
+    console.error('Admin bootstrap check error:', err.message);
+  }
+});
 
 // Middleware
 app.use(cors({ origin: true, credentials: true }));
